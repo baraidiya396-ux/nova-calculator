@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA Calculater</title>
+
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+    radial-gradient(circle at 15% 15%, #253b3c, transparent 35%),
+    radial-gradient(circle at 85% 85%, #332b35, transparent 35%),
+    #10191e;
+    font-family: 'Space Grotesk', sans-serif;
+    padding: 20px;
+    color: white;
+}
+
+.calculator {
+    width: 100%;
+    max-width: 370px;
+    padding: 25px;
+    border-radius: 30px;
+    background: #18252a;
+    border: 1px solid #34464a;
+    box-shadow: 0 25px 70px #0008;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.logo span {
+    color: #c6ff5e;
+}
+
+.status {
+    color: #c6ff5e;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.display {
+    background: #10191e;
+    border: 1px solid #34464a;
+    padding: 22px 17px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    min-height: 125px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: right;
+}
+
+.previous {
+    color: #8d9b9d;
+    font-size: 14px;
+    min-height: 20px;
+    overflow-wrap: anywhere;
+}
+
+.current {
+    color: #c6ff5e;
+    font-size: clamp(28px, 8vw, 36px);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+button {
+    height: 65px;
+    border: none;
+    border-radius: 18px;
+    background: #26383d;
+    color: #f3f7ed;
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+    box-shadow: 0 5px 0 #10191e;
+}
+
+button:hover {
+    background: #40575a;
+    transform: translateY(-3px);
+}
+
+button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.operator {
+    color: #c6ff5e;
+    background: #30453f;
+}
+
+.action {
+    color: #ff927e;
+    background: #49343a;
+}
+
+.equal {
+    background: #c6ff5e;
+    color: #14201a;
+}
+
+.equal:hover {
+    background: #dcff9a;
+}
+
+.zero {
+    grid-column: span 2;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 23px;
+    color: #718285;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+@media(max-width:400px) {
+    .calculator {
+        padding: 18px;
+    }
+
+    button {
+        height: 58px;
+    }
+}
+</style>
+
+    </head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="top">
+        <div class="logo">NOVA<span>.</span></div>
+        <div class="status">● SYSTEM READY</div>
+    </div>
+
+    <div class="display">
+        <div class="previous" id="previous"></div>
+        <div class="current" id="current">0</div>
+    </div>
+
+    <div class="buttons">
+
+        <button class="action" onclick="clearAll()">AC</button>
+        <button class="action" onclick="deleteLast()">DEL</button>
+        <button class="operator" onclick="append('%')">%</button>
+        <button class="operator" onclick="append('/')">÷</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button class="action" onclick="toggleSign()">±</button>
+        <button class="zero" onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+
+        <button class="equal" style="grid-column:span 4"
+        onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="footer">
+        DESIGNED FOR YOUR EVERYDAY MATH
+    </div>
+
+</div>
+
+
+<script>
+
+const current = document.getElementById("current");
+const previous = document.getElementById("previous");
+
+let expression = "";
+let finished = false;
+
+function update() {
+    current.textContent = expression || "0";
+}
+
+function append(value) {
+
+    if (finished && /[0-9.]/.test(value)) {
+        expression = "";
+    }
+
+    finished = false;
+
+    const operators = "+-*/%";
+
+    if (operators.includes(value)) {
+
+        if (!expression && value !== "-") return;
+
+        if (operators.includes(expression.slice(-1))) {
+            expression = expression.slice(0, -1);
+        }
+    }
+
+    if (value === ".") {
+        const number = expression.split(/[+\-*/%]/).pop();
+        if (number.includes(".")) return;
+        if (!number) value = "0.";
+    }
+
+    expression += value;
+    update();
+}
+
+function clearAll() {
+    expression = "";
+    previous.textContent = "";
+    finished = false;
+    update();
+}
+
+function deleteLast() {
+    expression = expression.slice(0, -1);
+    finished = false;
+    update();
+}
+
+function toggleSign() {
+
+    if (!expression) return;
+
+    if (expression.startsWith("-")) {
+        expression = expression.slice(1);
+    } else {
+        expression = "-" + expression;
+    }
+
+    update();
+}
+
+function calculate() {
+
+    if (!expression) return;
+
+    try {
+
+        let result = expression.replace(
+            /(\d+(?:\.\d+)?)%/g,
+            "($1/100)"
+        );
+
+        if (!/^[0-9+\-*/().\s]+$/.test(result)) {
+            throw new Error("Invalid");
+        }
+
+        if (/[+\-*/.]$/.test(result)) {
+            throw new Error("Incomplete");
+        }
+
+        const answer = Function(
+            '"use strict"; return (' + result + ')'
+        )();
+
+        if (!Number.isFinite(answer)) {
+            throw new Error("Math error");
+        }
+
+        previous.textContent = expression + " =";
+
+        expression = String(
+            Number(answer.toPrecision(12))
+        );
+
+        finished = true;
+        update();
+
+    } catch(error) {
+
+        current.textContent = "Error";
+        expression = "";
+        finished = true;
+
+    }
+}
+
+// Keyboard support
+
+document.addEventListener("keydown", function(e) {
+
+    if (e.key >= "0" && e.key <= "9") {
+        append(e.key);
+    }
+
+    else if (["+", "-", "*", "/", "%", "."].includes(e.key)) {
+        append(e.key);
+    }
+
+    else if (e.key === "Enter" || e.key === "=") {
+        calculate();
+    }
+
+    else if (e.key === "Backspace") {
+        deleteLast();
+    }
+
+    else if (e.key === "Escape") {
+        clearAll();
+    }
+
+});
+
+</script>
+
+    
+</body>
+</html>
